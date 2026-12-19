@@ -1,6 +1,6 @@
 return {
 	{
-		"ThePrimeagen/harpoon",
+		"sappChak/harpoon",
 		lazy = true,
 	},
 }

@@ -96,8 +96,8 @@ nnoremap("<leader>ca", ":lua vim.diagnostic.reset(nil, 0)<CR>", { noremap = true
 -- Place all dignostics into a qflist
 nnoremap("<leader>ld", vim.diagnostic.setqflist, { desc = "Quickfix [L]ist [D]iagnostics" })
 
--- Resize split windows to be equal size
-nnoremap("<leader>=", "<C-w>=")
+-- Resize split windows to be equal size ([E]qualize)
+nnoremap("<leader>e", "<C-w>=", { desc = "[E]qualize split sizes" })
 
 -- Press leader fm to format
 nnoremap("<leader>fm", function()
@@ -121,12 +121,12 @@ end)
 --
 --
 -- Add current file to harpoon
-nnoremap("<leader>ha", function()
+nnoremap("<leader>=", function()
 	harpoon_mark.add_file()
 end)
 --
 -- -- Remove current file from harpoon
-nnoremap("<leader>hr", function()
+nnoremap("<leader>-", function()
 	harpoon_mark.rm_file()
 end)
 --

@@ -21,6 +21,11 @@ return {
 					dismiss = "<C-]>",
 				},
 			},
+			filetypes = {
+				-- javascript = true, -- allow specific filetype
+				-- typescript = true, -- allow specific filetype
+				["*"] = true, -- enable for all filetypes, overriding copilot's default `filetypes` exclusions
+			},
 		})
 	end,
 }
