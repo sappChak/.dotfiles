@@ -1,8 +1,19 @@
 # Start picom for compositing
 exec --no-startup-id picom --config ~/.config/picom.conf -b
 
-# Change display layout automatically
-exec_always --no-startup-id autorandr --change
+# Change display layout automatically, then draw the wallpaper for the resulting size.
+# Sequential on purpose; later switches redraw via ~/.config/autorandr/postswitch.
+exec_always --no-startup-id "autorandr --change; nitrogen --restore"
+
+# Set DPMS (Display Power Management Signaling) timeouts
+exec_always --no-startup-id xset dpms 1200 1800 2400
+
+# Keyboard layouts: Win+Space cycles us -> ua -> ru (Alt is $mod, so Super is free)
+# -option "" first makes this idempotent on reload; caps:escape mirrors xorg.conf.d
+exec_always --no-startup-id "setxkbmap -layout us,ua,ru -option '' -option caps:escape,grp:win_space_toggle && xset r rate 200 40"
+
+# Tray layout indicator; remembers the layout per window (see ~/.config/gxkb/gxkb.cfg)
+exec --no-startup-id gxkb
 
 # Backlight controls
 bindsym XF86MonBrightnessUp exec brightnessctl -c backlight set +5%
@@ -46,8 +57,6 @@ bindsym XF86AudioPause exec --no-startup-id playerctl pause
 bindsym XF86AudioNext exec --no-startup-id playerctl next
 bindsym XF86AudioPrev exec --no-startup-id playerctl previous
 
-exec_always --no-startup-id (sleep 5 && xset r rate 200 40)&
-
 # Something related to privelages and passwords, had a problem with virt-manager
 exec /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1 &
 
@@ -87,7 +96,6 @@ bindsym $mod+Shift+q kill
 
 # Start dmenu (a program launcher)
 bindsym $mod+d exec --no-startup-id dmenu_run
-bindsym Super_L exec --no-startup-id dmenu_run
 
 # Change focus
 bindsym $mod+h focus left
@@ -203,5 +211,3 @@ bar {
     position bottom 
 }
 
-# Restore wallpaper
-exec_always --no-startup-id nitrogen --restore

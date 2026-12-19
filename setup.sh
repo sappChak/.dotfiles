@@ -2,13 +2,17 @@
 set -euo pipefail
 
 DOTFILES_DIR="$HOME/dotfiles"
-TARGET_DIR="$HOME/.config"
-BACKUP_DIR="$HOME/.dotfiles_backup"
+# Packages mirror $HOME: <pkg>/.config/<name> -> ~/.config/<name>, <pkg>/.zshenv -> ~/.zshenv
+TARGET_DIR="$HOME"
+BACKUP_DIR="$HOME/.dotfiles_backup/$(date +%Y-%m-%d_%H%M%S)"
 
 PACKAGES=(
     alacritty
+    autorandr
     ghostty
+    gxkb
     i3
+    i3status
     kitty
     nvim
     tmux
@@ -72,11 +76,24 @@ cd "$DOTFILES_DIR" || {
 }
 
 for pkg in "${SELECTED_PKGS[@]}"; do
+    if [ ! -d "$pkg" ]; then
+        echo "❌ No package directory: $DOTFILES_DIR/$pkg"
+        exit 1
+    fi
+
     echo "→ Preparing $pkg"
-    mkdir -p "$TARGET_DIR/$pkg"   # ensure folder exists
-    backup_if_exists "$TARGET_DIR/$pkg"
+    # Move aside real files/dirs that the package's top-level entries would replace
+    # (e.g. ~/.config/i3, ~/.zshenv); existing symlinks are left for stow to handle.
+    shopt -s dotglob nullglob
+    for entry in "$pkg"/* "$pkg"/.config/*; do
+        rel="${entry#"$pkg"/}"
+        [ "$rel" = ".config" ] && continue
+        backup_if_exists "$TARGET_DIR/$rel"
+    done
+    shopt -u dotglob nullglob
+
     echo "→ Stowing $pkg"
-    stow -v -t "$TARGET_DIR/$pkg" "$pkg"
+    stow -v -R -t "$TARGET_DIR" "$pkg"
 done
 
 echo

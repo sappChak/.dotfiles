@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs after every autorandr profile switch: redraw the wallpaper for the new screen size
+nitrogen --restore
